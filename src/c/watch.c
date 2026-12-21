@@ -198,13 +198,20 @@ static void hands_update_proc(Layer *layer, GContext *ctx) {
   int32_t a_sec = TRIG_MAX_ANGLE * t->tm_sec / 60;
 
   graphics_context_set_fill_color(ctx, COL_INK);
-  bar(ctx, a_hour, -r * 20 / 100, r * 62 / 100, r * 42 / 1000 + 1, r * 32 / 1000 + 1);
+  bar(ctx, a_hour, -r * 20 / 100, r * 62 / 100, r * 58 / 1000 + 1, r * 44 / 1000 + 1);
   bar(ctx, a_min, -r * 20 / 100, r * 92 / 100, r * 35 / 1000 + 1, r * 24 / 1000 + 1);
 
-  // second hand: a plain thin red needle with a short tail
+  // second hand: a thin red needle with a red arrow head
   graphics_context_set_fill_color(ctx, COL_RED);
   int shaft = r * 12 / 1000 + 1;
-  bar(ctx, a_sec, -r * 28 / 100, r * 88 / 100, shaft, shaft);
+  int head = r * 45 / 1000 + 1;
+  int base = r * 74 / 100, tip = r * 88 / 100;
+  const int16_t sec[7][2] = {
+    {-r * 28 / 100, -shaft}, {base, -shaft}, {base, -head},
+    {tip, 0},
+    {base, head}, {base, shaft}, {-r * 28 / 100, shaft},
+  };
+  fill_shape(ctx, a_sec, sec, 7);
   graphics_fill_circle(ctx, s_center, r * 3 / 100 + 1);
 }
 
