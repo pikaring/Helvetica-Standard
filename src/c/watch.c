@@ -5,17 +5,14 @@
 #include <pebble.h>
 
 #if PBL_DISPLAY_WIDTH >= 260
-  #define RES_LOGO RESOURCE_ID_FONT_LOGO_28
-  #define RES_SUB  RESOURCE_ID_FONT_SUB_13
-  #define RES_DATE RESOURCE_ID_FONT_DATE_18
+  #define RES_LOGO RESOURCE_ID_FONT_LOGO_16
+  #define RES_DATE RESOURCE_ID_FONT_DATE_13
 #elif PBL_DISPLAY_WIDTH >= 180
-  #define RES_LOGO RESOURCE_ID_FONT_LOGO_22
-  #define RES_SUB  RESOURCE_ID_FONT_SUB_11
-  #define RES_DATE RESOURCE_ID_FONT_DATE_16
+  #define RES_LOGO RESOURCE_ID_FONT_LOGO_14
+  #define RES_DATE RESOURCE_ID_FONT_DATE_12
 #else
-  #define RES_LOGO RESOURCE_ID_FONT_LOGO_18
-  #define RES_SUB  RESOURCE_ID_FONT_SUB_10
-  #define RES_DATE RESOURCE_ID_FONT_DATE_14
+  #define RES_LOGO RESOURCE_ID_FONT_LOGO_12
+  #define RES_DATE RESOURCE_ID_FONT_DATE_11
 #endif
 
 #define COL_FACE  GColorWhite
@@ -24,7 +21,7 @@
 
 static Window *s_window;
 static Layer *s_face_layer, *s_hands_layer;
-static GFont s_font_logo, s_font_sub, s_font_date;
+static GFont s_font_logo, s_font_date;
 static GPoint s_center;
 static int s_radius;
 static int s_battery = 100;
@@ -90,52 +87,39 @@ static void face_update_proc(Layer *layer, GContext *ctx) {
     }
   }
 
-  // logo: "Helvetica" and a red label below it
-  int logo_h = r * 26 / 100;
-  int logo_y = s_center.y - r * 52 / 100;
+  // Text stays small and quiet, as on a station clock: the name under 12 o'clock
+  // and the date above 6 o'clock.
+  int line_h = r * 16 / 100 + 4;
   graphics_context_set_text_color(ctx, COL_INK);
   graphics_draw_text(ctx, "Helvetica", s_font_logo,
-                     GRect(s_center.x - r, logo_y - logo_h / 4, 2 * r, logo_h + 4),
-                     GTextOverflowModeFill, GTextAlignmentCenter, NULL);
-  GSize logo = graphics_text_layout_get_content_size("Helvetica", s_font_logo,
-                     GRect(0, 0, 2 * r, logo_h + 4), GTextOverflowModeFill, GTextAlignmentCenter);
-  int label_h = r * 13 / 100 + 2;
-  int label_y = logo_y + logo_h - logo_h / 4 + 1;
-  GRect label = GRect(s_center.x - logo.w / 2, label_y, logo.w, label_h);
-  graphics_context_set_fill_color(ctx, COL_RED);
-  graphics_fill_rect(ctx, label, 0, GCornerNone);
-  graphics_context_set_text_color(ctx, GColorWhite);
-  graphics_draw_text(ctx, "STANDARD", s_font_sub,
-                     GRect(label.origin.x, label.origin.y, label.size.w, label_h + 6),
+                     GRect(s_center.x - r, s_center.y - r * 46 / 100, 2 * r, line_h),
                      GTextOverflowModeFill, GTextAlignmentCenter, NULL);
 
-  // date
   time_t now = time(NULL);
   struct tm *t = localtime(&now);
   char date[16];
   snprintf(date, sizeof(date), "%s %d %s", WEEKDAY[t->tm_wday], t->tm_mday, MONTH[t->tm_mon]);
-  int date_y = s_center.y + r * 26 / 100;
-  graphics_context_set_text_color(ctx, COL_INK);
-  graphics_draw_text(ctx, date, s_font_date, GRect(s_center.x - r, date_y, 2 * r, r * 22 / 100 + 4),
+  graphics_draw_text(ctx, date, s_font_date,
+                     GRect(s_center.x - r, s_center.y + r * 32 / 100, 2 * r, line_h),
                      GTextOverflowModeFill, GTextAlignmentCenter, NULL);
 
-  // battery: a small outlined cell; red when 20% or less
-  int bw = r * 18 / 100, bh = r * 8 / 100 + 2;
-  int by = s_center.y + r * 52 / 100;
-  GRect cell = GRect(s_center.x - bw / 2 - 1, by, bw, bh);
-  graphics_context_set_stroke_color(ctx, COL_INK);
-  graphics_draw_rect(ctx, cell);
-  graphics_context_set_fill_color(ctx, COL_INK);
-  graphics_fill_rect(ctx, GRect(cell.origin.x + bw, by + bh / 4, 2, bh - bh / 2), 0, GCornerNone);
-  int fill = (bw - 4) * s_battery / 100;
-  if (fill < 1) fill = 1;
-  graphics_context_set_fill_color(ctx, (s_battery <= 20 && !s_charging) ? COL_RED : COL_INK);
-  graphics_fill_rect(ctx, GRect(cell.origin.x + 2, by + 2, fill, bh - 4), 0, GCornerNone);
-
-  // shown only while the phone is disconnected
+  // Shown only when needed: a small red battery at 20% or less, and "NO BT"
+  // while the phone is disconnected.
+  int by = s_center.y + r * 50 / 100;
+  if (s_battery <= 20 && !s_charging) {
+    int bw = r * 12 / 100 + 4, bh = r * 6 / 100 + 3;
+    GRect cell = GRect(s_center.x - bw / 2 - 1, by, bw, bh);
+    graphics_context_set_stroke_color(ctx, COL_RED);
+    graphics_draw_rect(ctx, cell);
+    graphics_context_set_fill_color(ctx, COL_RED);
+    graphics_fill_rect(ctx, GRect(cell.origin.x + bw, by + bh / 4, 2, bh - bh / 2), 0, GCornerNone);
+    int fill = (bw - 4) * s_battery / 100;
+    graphics_fill_rect(ctx, GRect(cell.origin.x + 2, by + 2, fill < 1 ? 1 : fill, bh - 4), 0, GCornerNone);
+    by += bh + 2;
+  }
   if (!s_connected) {
     graphics_context_set_text_color(ctx, COL_RED);
-    graphics_draw_text(ctx, "NO BT", s_font_date, GRect(s_center.x - r, by + bh, 2 * r, r * 22 / 100 + 4),
+    graphics_draw_text(ctx, "NO BT", s_font_date, GRect(s_center.x - r, by - line_h / 4, 2 * r, line_h),
                        GTextOverflowModeFill, GTextAlignmentCenter, NULL);
   }
 }
@@ -197,7 +181,6 @@ static void window_load(Window *window) {
   s_radius = side / 2 - PBL_IF_ROUND_ELSE(0, 2);
 
   s_font_logo = fonts_load_custom_font(resource_get_handle(RES_LOGO));
-  s_font_sub  = fonts_load_custom_font(resource_get_handle(RES_SUB));
   s_font_date = fonts_load_custom_font(resource_get_handle(RES_DATE));
 
   s_face_layer = layer_create(b);
@@ -213,7 +196,6 @@ static void window_unload(Window *window) {
   layer_destroy(s_face_layer);
   s_face_layer = s_hands_layer = NULL;
   fonts_unload_custom_font(s_font_logo);
-  fonts_unload_custom_font(s_font_sub);
   fonts_unload_custom_font(s_font_date);
 }
 

@@ -29,7 +29,7 @@
       "media": [
         {
           "type": "font",
-          "name": "FONT_LOGO_28",
+          "name": "FONT_LOGO_16",
           "file": "fonts/HSHeros-Bold.ttf",
           "characterRegex": "[Helvtica]",
           "targetPlatforms": [
@@ -38,16 +38,7 @@
         },
         {
           "type": "font",
-          "name": "FONT_SUB_13",
-          "file": "fonts/HSHeros-Bold.ttf",
-          "characterRegex": "[ADNRST]",
-          "targetPlatforms": [
-            "gabbro"
-          ]
-        },
-        {
-          "type": "font",
-          "name": "FONT_DATE_18",
+          "name": "FONT_DATE_13",
           "file": "fonts/HSHeros-Regular.ttf",
           "characterRegex": "[A-Z0-9 ]",
           "targetPlatforms": [
@@ -56,7 +47,7 @@
         },
         {
           "type": "font",
-          "name": "FONT_LOGO_22",
+          "name": "FONT_LOGO_14",
           "file": "fonts/HSHeros-Bold.ttf",
           "characterRegex": "[Helvtica]",
           "targetPlatforms": [
@@ -66,17 +57,7 @@
         },
         {
           "type": "font",
-          "name": "FONT_SUB_11",
-          "file": "fonts/HSHeros-Bold.ttf",
-          "characterRegex": "[ADNRST]",
-          "targetPlatforms": [
-            "emery",
-            "chalk"
-          ]
-        },
-        {
-          "type": "font",
-          "name": "FONT_DATE_16",
+          "name": "FONT_DATE_12",
           "file": "fonts/HSHeros-Regular.ttf",
           "characterRegex": "[A-Z0-9 ]",
           "targetPlatforms": [
@@ -86,7 +67,7 @@
         },
         {
           "type": "font",
-          "name": "FONT_LOGO_18",
+          "name": "FONT_LOGO_12",
           "file": "fonts/HSHeros-Bold.ttf",
           "characterRegex": "[Helvtica]",
           "targetPlatforms": [
@@ -98,19 +79,7 @@
         },
         {
           "type": "font",
-          "name": "FONT_SUB_10",
-          "file": "fonts/HSHeros-Bold.ttf",
-          "characterRegex": "[ADNRST]",
-          "targetPlatforms": [
-            "aplite",
-            "basalt",
-            "diorite",
-            "flint"
-          ]
-        },
-        {
-          "type": "font",
-          "name": "FONT_DATE_14",
+          "name": "FONT_DATE_11",
           "file": "fonts/HSHeros-Regular.ttf",
           "characterRegex": "[A-Z0-9 ]",
           "targetPlatforms": [
