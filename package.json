@@ -29,9 +29,18 @@
       "media": [
         {
           "type": "font",
-          "name": "FONT_LOGO_16",
-          "file": "fonts/HSHeros-Bold.ttf",
-          "characterRegex": "[Helvtica]",
+          "name": "FONT_LOGO_15",
+          "file": "fonts/HSHeros-Regular.ttf",
+          "characterRegex": "[ACEHILTV]",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SUB_11",
+          "file": "fonts/HSHeros-Regular.ttf",
+          "characterRegex": "[Sadnrt]",
           "targetPlatforms": [
             "gabbro"
           ]
@@ -47,9 +56,19 @@
         },
         {
           "type": "font",
-          "name": "FONT_LOGO_14",
-          "file": "fonts/HSHeros-Bold.ttf",
-          "characterRegex": "[Helvtica]",
+          "name": "FONT_LOGO_13",
+          "file": "fonts/HSHeros-Regular.ttf",
+          "characterRegex": "[ACEHILTV]",
+          "targetPlatforms": [
+            "emery",
+            "chalk"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SUB_10",
+          "file": "fonts/HSHeros-Regular.ttf",
+          "characterRegex": "[Sadnrt]",
           "targetPlatforms": [
             "emery",
             "chalk"
@@ -67,9 +86,21 @@
         },
         {
           "type": "font",
-          "name": "FONT_LOGO_12",
-          "file": "fonts/HSHeros-Bold.ttf",
-          "characterRegex": "[Helvtica]",
+          "name": "FONT_LOGO_11",
+          "file": "fonts/HSHeros-Regular.ttf",
+          "characterRegex": "[ACEHILTV]",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SUB_9",
+          "file": "fonts/HSHeros-Regular.ttf",
+          "characterRegex": "[Sadnrt]",
           "targetPlatforms": [
             "aplite",
             "basalt",

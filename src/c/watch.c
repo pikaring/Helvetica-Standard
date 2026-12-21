@@ -5,14 +5,26 @@
 #include <pebble.h>
 
 #if PBL_DISPLAY_WIDTH >= 260
-  #define RES_LOGO RESOURCE_ID_FONT_LOGO_16
+  #define RES_LOGO RESOURCE_ID_FONT_LOGO_15
+  #define RES_SUB  RESOURCE_ID_FONT_SUB_11
   #define RES_DATE RESOURCE_ID_FONT_DATE_13
+  #define LOGO_PX 15
+  #define SUB_PX 11
+  #define DATE_PX 13
 #elif PBL_DISPLAY_WIDTH >= 180
-  #define RES_LOGO RESOURCE_ID_FONT_LOGO_14
+  #define RES_LOGO RESOURCE_ID_FONT_LOGO_13
+  #define RES_SUB  RESOURCE_ID_FONT_SUB_10
   #define RES_DATE RESOURCE_ID_FONT_DATE_12
+  #define LOGO_PX 13
+  #define SUB_PX 10
+  #define DATE_PX 12
 #else
-  #define RES_LOGO RESOURCE_ID_FONT_LOGO_12
+  #define RES_LOGO RESOURCE_ID_FONT_LOGO_11
+  #define RES_SUB  RESOURCE_ID_FONT_SUB_9
   #define RES_DATE RESOURCE_ID_FONT_DATE_11
+  #define LOGO_PX 11
+  #define SUB_PX 9
+  #define DATE_PX 11
 #endif
 
 #define COL_FACE  GColorWhite
@@ -21,7 +33,7 @@
 
 static Window *s_window;
 static Layer *s_face_layer, *s_hands_layer;
-static GFont s_font_logo, s_font_date;
+static GFont s_font_logo, s_font_sub, s_font_date;
 static GPoint s_center;
 static int s_radius;
 static int s_battery = 100;
@@ -29,8 +41,6 @@ static bool s_charging = false;
 static bool s_connected = true;
 
 static const char *const WEEKDAY[7] = {"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
-static const char *const MONTH[12] = {"JAN", "FEB", "MAR", "APR", "MAY", "JUN",
-                                      "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"};
 
 // A point at `dist` from the centre in direction `angle` (0 = 12 o'clock).
 static GPoint polar(int32_t angle, int dist) {
@@ -62,6 +72,28 @@ static void bar(GContext *ctx, int32_t angle, int from, int to, int half_from, i
   fill_shape(ctx, angle, pts, 4);
 }
 
+static GSize text_size(const char *text, GFont font) {
+  return graphics_text_layout_get_content_size(text, font, GRect(0, 0, 200, 60),
+                                               GTextOverflowModeFill, GTextAlignmentLeft);
+}
+
+// Draw `text` centred on `cx`, one letter at a time with `tracking` pixels between letters.
+static void draw_tracked(GContext *ctx, const char *text, GFont font, int cx, int y, int tracking) {
+  char ch[2] = {0, 0};
+  int total = 0, n = strlen(text);
+  for (int i = 0; i < n; i++) {
+    ch[0] = text[i];
+    total += text_size(ch, font).w + (i < n - 1 ? tracking : 0);
+  }
+  int x = cx - total / 2;
+  for (int i = 0; i < n; i++) {
+    ch[0] = text[i];
+    int w = text_size(ch, font).w;
+    graphics_draw_text(ctx, ch, font, GRect(x, y, w + 4, 40), GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+    x += w + tracking;
+  }
+}
+
 static void face_update_proc(Layer *layer, GContext *ctx) {
   GRect b = layer_get_bounds(layer);
   int r = s_radius;
@@ -87,22 +119,54 @@ static void face_update_proc(Layer *layer, GContext *ctx) {
     }
   }
 
-  // Text stays small and quiet, as on a station clock: the name under 12 o'clock
-  // and the date above 6 o'clock.
-  int line_h = r * 16 / 100 + 4;
+  // Name under 12 o'clock: "HELVETICA" with wide letter spacing, and below it a
+  // small Japanese flag (red frame, red disc) followed by "Standard".
   graphics_context_set_text_color(ctx, COL_INK);
-  graphics_draw_text(ctx, "Helvetica", s_font_logo,
-                     GRect(s_center.x - r, s_center.y - r * 46 / 100, 2 * r, line_h),
-                     GTextOverflowModeFill, GTextAlignmentCenter, NULL);
+  draw_tracked(ctx, "HELVETICA", s_font_logo, s_center.x, s_center.y - r * 46 / 100 - LOGO_PX / 4,
+               LOGO_PX * 15 / 100 + 1);
 
+  int sub_y = s_center.y - r * 28 / 100;
+  int fh = SUB_PX * 7 / 10 + 1;
+  int fw = fh * 3 / 2;
+  GSize sub = text_size("Standard", s_font_sub);
+  int gap = SUB_PX / 3 + 1;
+  int x0 = s_center.x - (fw + gap + sub.w) / 2;
+  GRect flag = GRect(x0, sub_y, fw, fh);
+  graphics_context_set_fill_color(ctx, GColorWhite);
+  graphics_fill_rect(ctx, flag, 0, GCornerNone);
+  graphics_context_set_stroke_color(ctx, COL_RED);
+  graphics_draw_rect(ctx, flag);
+  graphics_context_set_fill_color(ctx, COL_RED);
+  graphics_fill_circle(ctx, GPoint(flag.origin.x + fw / 2, flag.origin.y + fh / 2), fh * 3 / 10);
+  graphics_draw_text(ctx, "Standard", s_font_sub,
+                     GRect(x0 + fw + gap, sub_y + fh / 2 - SUB_PX * 7 / 10, sub.w + 4, SUB_PX + 6),
+                     GTextOverflowModeFill, GTextAlignmentLeft, NULL);
+
+  // Day-date window at 3 o'clock: "SAT | 31"
   time_t now = time(NULL);
   struct tm *t = localtime(&now);
-  char date[16];
-  snprintf(date, sizeof(date), "%s %d %s", WEEKDAY[t->tm_wday], t->tm_mday, MONTH[t->tm_mon]);
-  graphics_draw_text(ctx, date, s_font_date,
-                     GRect(s_center.x - r, s_center.y + r * 32 / 100, 2 * r, line_h),
+  char mday[4];
+  snprintf(mday, sizeof(mday), "%d", t->tm_mday);
+  int wh = DATE_PX + DATE_PX / 2;
+  int day_w = text_size("WED", s_font_date).w + DATE_PX / 2 + 2;
+  int num_w = text_size("30", s_font_date).w + DATE_PX / 2 + 2;
+  int wx = s_center.x + r * 70 / 100 - day_w - num_w;
+  GRect win = GRect(wx, s_center.y - wh / 2, day_w + num_w, wh);
+  graphics_context_set_fill_color(ctx, GColorWhite);
+  graphics_fill_rect(ctx, win, 0, GCornerNone);
+  graphics_context_set_stroke_color(ctx, COL_INK);
+  graphics_context_set_stroke_width(ctx, 1);
+  graphics_draw_rect(ctx, win);
+  graphics_draw_rect(ctx, grect_inset(win, GEdgeInsets(1)));
+  graphics_draw_line(ctx, GPoint(wx + day_w, win.origin.y), GPoint(wx + day_w, win.origin.y + wh - 1));
+  int ty = s_center.y - DATE_PX * 3 / 4 + 1;
+  graphics_context_set_text_color(ctx, COL_INK);
+  graphics_draw_text(ctx, WEEKDAY[t->tm_wday], s_font_date, GRect(wx, ty, day_w, wh),
+                     GTextOverflowModeFill, GTextAlignmentCenter, NULL);
+  graphics_draw_text(ctx, mday, s_font_date, GRect(wx + day_w, ty, num_w, wh),
                      GTextOverflowModeFill, GTextAlignmentCenter, NULL);
 
+  int line_h = DATE_PX + 6;
   // Shown only when needed: a small red battery at 20% or less, and "NO BT"
   // while the phone is disconnected.
   int by = s_center.y + r * 50 / 100;
@@ -175,6 +239,7 @@ static void window_load(Window *window) {
   s_radius = side / 2 - PBL_IF_ROUND_ELSE(0, 2);
 
   s_font_logo = fonts_load_custom_font(resource_get_handle(RES_LOGO));
+  s_font_sub  = fonts_load_custom_font(resource_get_handle(RES_SUB));
   s_font_date = fonts_load_custom_font(resource_get_handle(RES_DATE));
 
   s_face_layer = layer_create(b);
@@ -190,6 +255,7 @@ static void window_unload(Window *window) {
   layer_destroy(s_face_layer);
   s_face_layer = s_hands_layer = NULL;
   fonts_unload_custom_font(s_font_logo);
+  fonts_unload_custom_font(s_font_sub);
   fonts_unload_custom_font(s_font_date);
 }
 

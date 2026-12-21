@@ -7,20 +7,21 @@
 ## 表示
 
 - 白い文字盤に、時と分の目盛り、黒い時針と分針、細い赤の秒針を描きます。秒針は先端に飾りのない、まっすぐな針です。
-- 駅の時計のように、文字は小さく控えめにしています。12時の下に「Helvetica」のロゴ、6時の上に日付（例：`MON 21 DEC`）を表示します。
-- 電池の残量が20%以下になると、日付の下に赤い電池のマークを表示します。
+- 12時の下に、字間を広げた「HELVETICA」のロゴを置きます。その下に、赤い枠の日の丸と「Standard」を並べます。
+- 3時の位置に、曜日と日付の窓（例：`MON | 21`）を表示します。
+- 電池の残量が20%以下になると、6時の上に赤い電池のマークを表示します。
 - スマホとの接続が切れると振動して、`NO BT` を赤で表示します。
 
 ## 対応機種
 
 画面の大きさから位置や大きさを計算して描くので、すべての機種で動きます。
 
-| 機種 | プラットフォーム | 文字の大きさ（ロゴ／日付） |
+| 機種 | プラットフォーム | 文字の大きさ（ロゴ／Standard／曜日と日付） |
 |---|---|---|
-| Pebble Round 2 | gabbro | 16 / 13 px |
-| Pebble Time 2 | emery | 14 / 12 px |
-| Pebble Time Round | chalk | 14 / 12 px |
-| Pebble / Pebble Time / Pebble 2 / Pebble 2 Duo | aplite, basalt, diorite, flint | 12 / 11 px |
+| Pebble Round 2 | gabbro | 15 / 11 / 13 px |
+| Pebble Time 2 | emery | 13 / 10 / 12 px |
+| Pebble Time Round | chalk | 13 / 10 / 12 px |
+| Pebble / Pebble Time / Pebble 2 / Pebble 2 Duo | aplite, basalt, diorite, flint | 11 / 9 / 11 px |
 
 白黒の機種では、赤の部分を黒で描きます。
 
@@ -33,7 +34,8 @@ Helvetica は無料では使えないため、同じ形で作られた無料の�
 - `appinfo.json` を `package.json` に、`src/watch.c` を `src/c/watch.c` に移し、いまの SDK でビルドできるようにしました。
 - 文字盤、電池、Bluetooth の画像をやめて、すべてコードで描くようにしました。
 - 日付のフォントを Arial から HS Heros に替えました。
-- ロゴを「PEBBLE TIME」から「Helvetica」に替えました。
+- ロゴを「PEBBLE TIME」から「HELVETICA」と「Standard」に替えました。
+- 日付を、文字盤の下の帯から3時の位置の窓に移しました。
 - 電池と Bluetooth の表示は、電池が少ないときと接続が切れたときだけにしました。
 
 ## ビルド
