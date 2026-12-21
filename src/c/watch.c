@@ -134,20 +134,14 @@ static void hands_update_proc(Layer *layer, GContext *ctx) {
   int32_t a_sec = TRIG_MAX_ANGLE * t->tm_sec / 60;
 
   graphics_context_set_fill_color(ctx, COL_INK);
-  bar(ctx, a_hour, -r * 20 / 100, r * 60 / 100, r * 5 / 100 + 1, r * 35 / 1000 + 1);
-  bar(ctx, a_min, -r * 20 / 100, r * 90 / 100, r * 45 / 1000 + 1, r * 28 / 1000 + 1);
+  bar(ctx, a_hour, -r * 20 / 100, r * 62 / 100, r * 42 / 1000 + 1, r * 32 / 1000 + 1);
+  bar(ctx, a_min, -r * 20 / 100, r * 92 / 100, r * 35 / 1000 + 1, r * 24 / 1000 + 1);
 
-  // second hand: a thin red needle with an arrow head
+  // second hand: a plain thin red needle with a short tail
   graphics_context_set_fill_color(ctx, COL_RED);
-  int shaft = r * 15 / 1000 + 1;
-  int head = r * 6 / 100 + 1;
-  const int16_t sec[7][2] = {
-    {-r * 25 / 100, -shaft}, {r * 66 / 100, -shaft}, {r * 66 / 100, -head},
-    {r * 80 / 100, 0},
-    {r * 66 / 100, head}, {r * 66 / 100, shaft}, {-r * 25 / 100, shaft},
-  };
-  fill_shape(ctx, a_sec, sec, 7);
-  graphics_fill_circle(ctx, s_center, r * 5 / 100 + 1);
+  int shaft = r * 12 / 1000 + 1;
+  bar(ctx, a_sec, -r * 28 / 100, r * 88 / 100, shaft, shaft);
+  graphics_fill_circle(ctx, s_center, r * 3 / 100 + 1);
 }
 
 static void tick_handler(struct tm *tick_time, TimeUnits units_changed) {
