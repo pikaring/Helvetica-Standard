@@ -1,0 +1,126 @@
+{
+  "name": "helvetica-standard",
+  "author": "pikaring",
+  "version": "2.0.0",
+  "keywords": [
+    "pebble-app"
+  ],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "Helvetica Standard",
+    "uuid": "22ff6ab3-0638-42cf-a579-035afd7d1b38",
+    "sdkVersion": "3",
+    "enableMultiJS": false,
+    "targetPlatforms": [
+      "aplite",
+      "basalt",
+      "chalk",
+      "diorite",
+      "emery",
+      "flint",
+      "gabbro"
+    ],
+    "watchapp": {
+      "watchface": true
+    },
+    "messageKeys": [],
+    "resources": {
+      "media": [
+        {
+          "type": "font",
+          "name": "FONT_LOGO_28",
+          "file": "fonts/HSHeros-Bold.ttf",
+          "characterRegex": "[Helvtica]",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SUB_13",
+          "file": "fonts/HSHeros-Bold.ttf",
+          "characterRegex": "[ADNRST]",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_DATE_18",
+          "file": "fonts/HSHeros-Regular.ttf",
+          "characterRegex": "[A-Z0-9 ]",
+          "targetPlatforms": [
+            "gabbro"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_LOGO_22",
+          "file": "fonts/HSHeros-Bold.ttf",
+          "characterRegex": "[Helvtica]",
+          "targetPlatforms": [
+            "emery",
+            "chalk"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SUB_11",
+          "file": "fonts/HSHeros-Bold.ttf",
+          "characterRegex": "[ADNRST]",
+          "targetPlatforms": [
+            "emery",
+            "chalk"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_DATE_16",
+          "file": "fonts/HSHeros-Regular.ttf",
+          "characterRegex": "[A-Z0-9 ]",
+          "targetPlatforms": [
+            "emery",
+            "chalk"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_LOGO_18",
+          "file": "fonts/HSHeros-Bold.ttf",
+          "characterRegex": "[Helvtica]",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_SUB_10",
+          "file": "fonts/HSHeros-Bold.ttf",
+          "characterRegex": "[ADNRST]",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "diorite",
+            "flint"
+          ]
+        },
+        {
+          "type": "font",
+          "name": "FONT_DATE_14",
+          "file": "fonts/HSHeros-Regular.ttf",
+          "characterRegex": "[A-Z0-9 ]",
+          "targetPlatforms": [
+            "aplite",
+            "basalt",
+            "diorite",
+            "flint"
+          ]
+        }
+      ]
+    }
+  }
+}
