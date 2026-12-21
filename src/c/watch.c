@@ -199,6 +199,12 @@ static void hands_update_proc(Layer *layer, GContext *ctx) {
 
   graphics_context_set_fill_color(ctx, COL_INK);
   bar(ctx, a_hour, -r * 20 / 100, r * 62 / 100, r * 58 / 1000 + 1, r * 44 / 1000 + 1);
+  // The minute hand has a white edge, so it stays visible where it crosses the hour hand.
+  int edge = r >= 100 ? 2 : 1;
+  graphics_context_set_fill_color(ctx, COL_FACE);
+  bar(ctx, a_min, -r * 20 / 100 - edge, r * 92 / 100 + edge,
+      r * 35 / 1000 + 1 + edge, r * 24 / 1000 + 1 + edge);
+  graphics_context_set_fill_color(ctx, COL_INK);
   bar(ctx, a_min, -r * 20 / 100, r * 92 / 100, r * 35 / 1000 + 1, r * 24 / 1000 + 1);
 
   // second hand: a thin red needle with a red arrow head
